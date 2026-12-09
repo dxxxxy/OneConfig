@@ -1,3 +1,8 @@
+> [!NOTE]
+> **OneConfigSandboxed is an unofficial fork of [Polyfrost/OneConfig](https://github.com/Polyfrost/OneConfig)** for [OneLauncherSandboxed](https://github.com/dxxxxy/OneLauncherSandboxed), which runs games in a sandbox. Polyfrost doesn't make or support it. It follows upstream's `v1` and changes one thing: when the game is sandboxed, OneConfig's file and folder pickers open through the launcher, since the game can't show native dialogs or see files outside its instance. Outside the sandbox it behaves like upstream.
+>
+> Builds are published as [releases](https://github.com/dxxxxy/OneConfigSandboxed/releases), and OneLauncherSandboxed installs them through its bundles.
+
 ![OneConfig_banner_wide](https://user-images.githubusercontent.com/62163840/226811571-ffe7a524-c96a-4b6e-9ca9-d29439f5174f.png)
 
 # OneConfig
