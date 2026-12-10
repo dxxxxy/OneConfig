@@ -32,6 +32,29 @@ Both in `modules/ui/src/main/java/org/polyfrost/oneconfig/api/ui/v1/api`:
 - `OneClientDialogs.java`: file and folder pickers through the launcher. The launcher's Java agent puts `org.polyfrost.oneclient.agent.api.OneClientSandbox` on the boot class path, and it's reached only by reflection, because other launchers don't have it. That API lives in OneLauncherSandboxed, in `packages/oneclient_broker/agent`, so changing it means changing both repos.
 - `TinyFdHolder.java`: wraps the native dialogs with it. Outside the sandbox the native dialogs are used as they are.
 
+## How the protection works
+
+See "How the protection works" in [OneLauncherSandboxed's CLAUDE.md](https://github.com/dxxxxy/OneLauncherSandboxed/blob/main/CLAUDE.md) for the launcher's side.
+
+### Sandbox
+
+The game sees only its own instance folder, so a native file dialog it opens can't show the user's files. `OneClientDialogs` has the launcher open the dialog instead:
+
+1. `TinyFdHolder` loads the native dialogs (TinyFD) and passes them through `OneClientDialogs.wrap`.
+2. `wrap` returns them unchanged unless the game was started with `-Doneclient.sandboxed=true` **and** the launcher's API says it's sandboxed. If the property is set but the API is missing, it logs a warning and keeps the native dialogs.
+3. Open, save and folder pickers run in the launcher, outside the sandbox. For a picked file the game gets a copy inside its instance, never access to the original's folder.
+
+Details to keep:
+
+- Filters are passed as `description|*.png;*.jpg`.
+- The multi-file picker returns at most one file, because the launcher's picks one.
+- If the launcher's picker fails, the result is the same as cancelling.
+- Message boxes and notifications stay native.
+
+### Tokens
+
+The launcher gives the game a random fake Minecraft token and adds the real one to requests outside the game. OneConfig doesn't handle tokens, and the fork changes nothing for them. Keep it that way: nothing here should read the session token or the launcher's account files.
+
 ## Updating and releasing
 
 - **Updating:** `git fetch upstream`, merge `upstream/v1` into `v1` (don't rebase), push.
